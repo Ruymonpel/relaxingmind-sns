@@ -1,0 +1,60 @@
+{
+  "_설명": "인스타 계정별 설정. 비밀 값(토큰·ID)은 여기에 쓰지 않고, 아래 이름의 환경변수에만 넣습니다. 채널마다 이 저장소를 따로 쓰세요(쪽집게 계정과 섞지 않기).",
+  "_approvers": [
+    "대표님"
+  ],
+  "jjokjipge": {
+    "label": "@jjokjipge.official (쪽집게 by 알엠 컴퍼니)",
+    "user_id_env": "IG_JJOKJIPGE_USER_ID",
+    "token_env": "IG_JJOKJIPGE_TOKEN",
+    "token_file_env": "IG_JJOKJIPGE_TOKEN_FILE",
+    "threads_token_env": "THREADS_JJOKJIPGE_TOKEN",
+    "image_hosts": [
+      "jjokjipge.vercel.app"
+    ],
+    "ai_content": false,
+    "forbidden": [
+      "성적 보장",
+      "성적보장",
+      "1등급 보장",
+      "1등급 확정",
+      "합격 보장",
+      "100% 합격",
+      "100%합격",
+      "무조건 오른",
+      "시험 중에도",
+      "숙제 대신",
+      "과제 대신",
+      "대신 써",
+      "대필"
+    ],
+    "_주의": "단위 테스트 전용 예시 항목입니다. 실제 채널은 melo/relaxingmind처럼 키를 따로 두세요."
+  },
+  "melo": {
+    "label": "멜로 한 스푼",
+    "user_id_env": "IG_MELO_USER_ID",
+    "token_env": "IG_MELO_TOKEN",
+    "token_file_env": "IG_MELO_TOKEN_FILE",
+    "image_hosts": [],
+    "ai_content": true,
+    "forbidden": [],
+    "threads_token_env": "THREADS_MELO_TOKEN"
+  },
+  "relaxingmind": {
+    "label": "Relaxing Mind",
+    "user_id_env": "IG_RELAXINGMIND_USER_ID",
+    "token_env": "IG_RELAXINGMIND_TOKEN",
+    "token_file_env": "IG_RELAXINGMIND_TOKEN_FILE",
+    "image_hosts": ["ruymonpel.github.io"],
+    "ai_content": true,
+    "forbidden": [
+      "불면증 치료",
+      "불면증을 치료",
+      "치료 효과",
+      "수면제 대신",
+      "의학적으로 입증",
+      "100% 숙면"
+    ],
+    "threads_token_env": "THREADS_RELAXINGMIND_TOKEN"
+  }
+}
