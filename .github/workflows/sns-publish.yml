@@ -1,0 +1,60 @@
+# Relaxing Mind SNS 자동 게시 (인스타그램 · 스레드)
+# - 승인 = 대표님이 게시물 PR을 main에 머지하는 것. main의 sns/queue/*.json 만 올립니다.
+# - 매일 20:03, 20:33 (한국 시간)에 게시 시각이 지난 게시물을 올립니다. 올린 기록은 sns-state 브랜치.
+# - 필요한 GitHub 비밀값(Settings → Secrets and variables → Actions):
+#     IG_RELAXINGMIND_USER_ID      인스타 계정 숫자 ID (메타 개발자 화면 "액세스 토큰 생성"에 보이는 숫자)
+#     IG_RELAXINGMIND_TOKEN        인스타 토큰 (같은 화면 "토큰 생성")
+#     THREADS_RELAXINGMIND_TOKEN   스레드 토큰 (스레드 연결 후, 없으면 비워 둠)
+#   저장소 변수(Variables): SNS_IMAGE_BASE  이미지가 공개되는 주소 (예: https://아이디.github.io/저장소)
+#   토큰은 7일마다 자동 연장됩니다. 채팅·문서에 토큰을 붙여넣지 마세요.
+# - 안내: tools/sns/README.md
+name: sns-publish
+
+on:
+  schedule:
+    - cron: "3,33 11 * * *" # 매일 20:03, 20:33 (한국 시간)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "verify = 토큰 연결 확인만 (게시 안 함) / run = 때가 된 게시물 올리기"
+        type: choice
+        options: [verify, run]
+        default: verify
+
+permissions:
+  contents: write # sns-state 브랜치에 게시 기록 저장
+
+concurrency:
+  group: sns-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 게시 기록(sns-state) 준비
+        run: |
+          if git ls-remote --exit-code --heads origin sns-state >/dev/null; then
+            git fetch -q origin sns-state
+            git worktree add -q --detach state FETCH_HEAD
+          else
+            git worktree add -q --detach state
+            cd state
+            git checkout -q --orphan sns-state
+            git rm -rfq .
+          fi
+
+      - name: 게시
+        env:
+          STATE_DIR: ${{ github.workspace }}/state
+          STATE_PUSH: "1"
+          SNS_IMAGE_BASE: ${{ vars.SNS_IMAGE_BASE }}
+          IG_RELAXINGMIND_USER_ID: ${{ secrets.IG_RELAXINGMIND_USER_ID }}
+          IG_RELAXINGMIND_TOKEN: ${{ secrets.IG_RELAXINGMIND_TOKEN }}
+          THREADS_RELAXINGMIND_TOKEN: ${{ secrets.THREADS_RELAXINGMIND_TOKEN }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'run' }}
+        run: python3 tools/sns/sns_publish.py "$MODE"

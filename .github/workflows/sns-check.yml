@@ -1,0 +1,28 @@
+# SNS 게시물 PR 검사: 형식·금지 표현·이미지 파일·글자 수 (머지 전에 문제를 잡음)
+name: sns-check
+
+on:
+  pull_request:
+    paths:
+      - "sns/**"
+      - "public/sns/**"
+      - "tools/sns/**"
+      - "tools/instagram-publisher/**"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 의존 패키지 설치 (approval_pin 서명 검사용)
+        run: pip install --quiet cryptography
+      - name: 프로그램 테스트
+        run: |
+          (cd tools/sns && python3 -m unittest -q test_sns_publish)
+          (cd tools/instagram-publisher && python3 -m unittest -q test_ig_publish)
+      - name: 게시물 검사
+        run: python3 tools/sns/sns_publish.py check
