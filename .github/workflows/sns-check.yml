@@ -25,4 +25,6 @@ jobs:
           (cd tools/sns && python3 -m unittest -q test_sns_publish)
           (cd tools/instagram-publisher && python3 -m unittest -q test_ig_publish)
       - name: 게시물 검사
+        env:
+          SNS_IMAGE_BASE: ${{ vars.SNS_IMAGE_BASE }}
         run: python3 tools/sns/sns_publish.py check
